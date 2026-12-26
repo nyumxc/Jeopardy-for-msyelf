@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeopardy ✨ Baddie Pink Edition</title>
+  <style>
+    :root {
+      --bg-top: #ffd6eb;
+      --bg-bottom: #ff8dc7;
+      --surface: rgba(255, 255, 255, 0.76);
+      --pink-hot: #ff4fa3;
+      --pink-deep: #b81d69;
+      --ink: #4a0e2c;
+      --used: rgba(255, 224, 240, 0.45);
+      --glow: 0 10px 28px rgba(214, 51, 132, 0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.65) 0%, transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(255,255,255,0.55) 0%, transparent 26%),
+        linear-gradient(160deg, var(--bg-top) 0%, #ffb3da 45%, var(--bg-bottom) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 20px rgba(184, 29, 105, 0.12);
+    }
+    .brand { font-weight: 900; font-size: 1.3rem; color: var(--pink-deep); }
+    .turn-pill {
+      background: #fff;
+      border: 2px solid var(--pink-hot);
+      color: var(--pink-deep);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+    .teams { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .team {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ff99cc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(255, 79, 163, 0.18);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .team.active {
+      border-color: var(--pink-deep);
+      box-shadow: 0 0 0 3px rgba(255, 79, 163, 0.35), 0 8px 18px rgba(184, 29, 105, 0.25);
+      transform: translateY(-2px);
+    }
+    .team input {
+      width: 92px;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px dashed #ff85c2;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .score { font-size: 1.2rem; font-weight: 900; color: var(--pink-deep); min-width: 46px; text-align: right; }
+    .steal-pips { display: inline-flex; gap: 3px; align-items: center; }
+    .pip {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--pink-hot);
+      background: var(--pink-hot);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      min-height: 0;
+      box-shadow: none;
+    }
+    .pip.spent {
+      background: #ffe6f2;
+      color: rgba(184, 29, 105, 0.35);
+      border-style: dashed;
+    }
+    .remove-team-btn {
+      width: 24px;
+      height: 24px;
+      min-height: 0;
+      padding: 0;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      line-height: 1;
+      background: #ffe6f2;
+      color: var(--pink-deep);
+      border: 1.5px solid #ff85c2;
+      box-shadow: none;
+    }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .round-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.75);
+      border: 2px solid #ff99cc;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .round-switch button { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
+    .round-switch button:not(.active-round) {
+      background: transparent;
+      color: var(--pink-deep);
+      box-shadow: none;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      min-height: 44px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: linear-gradient(180deg, #ff70b8 0%, var(--pink-hot) 100%);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(255, 79, 163, 0.35), inset 0 2px 3px rgba(255,255,255,0.45);
+      touch-action: manipulation;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.04); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--pink-deep);
+      border: 2px solid #ff99cc;
+      box-shadow: 0 4px 12px rgba(184, 29, 105, 0.14);
+    }
+    button.minus {
+      background: #fff0f6;
+      color: #a61458;
+      border: 2px solid #ff85c2;
+      box-shadow: none;
+    }
+    button.steal {
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--pink-deep);
+      border: 2px dashed var(--pink-hot);
+      box-shadow: none;
+      font-size: 0.88rem;
+      padding: 9px 13px;
+    }
+    main { flex: 1; padding: 22px 20px 30px; max-width: 1320px; width: 100%; margin: 0 auto; }
+    .board { display: grid; grid-template-columns: repeat(5, minmax(140px, 1fr)); gap: 12px; }
+    .cell {
+      border-radius: 20px;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      font-weight: 900;
+    }
+    .category {
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #fff;
+      color: var(--pink-deep);
+      letter-spacing: 0.3px;
+      font-size: 0.98rem;
+      box-shadow: var(--glow);
+    }
+    .tile {
+      background: linear-gradient(160deg, #ff8ac6 0%, #ff4fa3 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.88);
+      color: #fff;
+      font-size: 1.7rem;
+      text-shadow: 0 2px 8px rgba(138, 12, 74, 0.35);
+      box-shadow: var(--glow), inset 0 3px 8px rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+    }
+    .tile.used {
+      background: var(--used);
+      border: 2px dashed rgba(255, 255, 255, 0.7);
+      color: rgba(184, 29, 105, 0.35);
+      text-shadow: none;
+      box-shadow: none;
+      cursor: default;
+    }
+    .joker-banner {
+      display: none;
+      background: linear-gradient(90deg, #ff70b8 0%, #ffb8d9 50%, #ff70b8 100%);
+      color: #4a0e2c;
+      border: 2px solid #fff;
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(255, 79, 163, 0.28);
+    }
+    .joker-banner.show { display: block; }
+    .ko-card {
+      background: linear-gradient(170deg, rgba(255,255,255,0.92) 0%, rgba(255,214,235,0.92) 100%);
+      border: 3px solid #fff;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 20px 55px rgba(184, 29, 105, 0.25);
+      text-align: center;
+    }
+    .ko-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .ko-team {
+      background: #fff;
+      border: 2px solid #ff99cc;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ko-team.ko-winner-pick {
+      border-color: var(--pink-deep);
+      box-shadow: 0 0 0 3px rgba(255, 79, 163, 0.35);
+      background: #fff7fb;
+    }
+    .ko-team input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 2px solid #ff99cc;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+    }
+    .ko-check {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--pink-deep);
+      cursor: pointer;
+      user-select: none;
+    }
+    .pot-banner {
+      display: inline-block;
+      background: var(--pink-deep);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(120, 20, 70, 0.42);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      background: linear-gradient(170deg, #fff5fa 0%, #ffd6eb 100%);
+      border: 3px solid #fff;
+      border-radius: 28px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 55px rgba(184, 29, 105, 0.32);
+    }
+    .meta { color: var(--pink-deep); font-weight: 900; margin-bottom: 12px; letter-spacing: 0.3px; }
+    .question { font-size: 1.65rem; line-height: 1.38; font-weight: 800; margin-bottom: 16px; }
+    .clue-img-wrap {
+      display: none;
+      position: relative;
+      margin: 0 auto 18px;
+      max-width: 480px;
+      max-height: 300px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #fff;
+      box-shadow: var(--glow);
+      background: #ffe6f2;
+    }
+    .clue-img-wrap.has-img { display: block; }
+    .clue-img-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 294px;
+      object-fit: contain;
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+    .clue-img-wrap.censored img {
+      filter: blur(var(--censor-px, 10px)) saturate(1.1);
+      transform: scale(var(--censor-scale, 1.05));
+    }
+    .censor-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(184, 29, 105, 0.16);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      text-shadow: 0 2px 10px rgba(74, 14, 44, 0.75);
+      pointer-events: none;
+    }
+    .clue-img-wrap:not(.censored) .censor-badge { opacity: 0; }
+    .answer {
+      display: none;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--pink-deep);
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ff99cc;
+      padding: 14px 18px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+    }
+    .answer.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+    .steal-row { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+    .winner-crown { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }
+    .winner-title { font-size: 1.9rem; font-weight: 900; color: var(--pink-deep); margin-bottom: 6px; }
+    .winner-roast {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px dashed var(--pink-hot);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 800;
+      margin: 12px auto 18px;
+      max-width: 540px;
+    }
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .podium-slot {
+      background: #fff;
+      border: 2px solid #ff99cc;
+      border-radius: 18px;
+      padding: 12px;
+      font-weight: 800;
+    }
+    .podium-slot.first { border-color: var(--pink-deep); box-shadow: var(--glow); }
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 90;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      to { transform: translateY(108vh) rotate(540deg); opacity: 0.95; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div class="brand">✨ Jeopardy</div>
+      <div class="turn-pill" id="turnPill">Dran: Team 1</div>
+      <div class="round-switch" role="tablist" aria-label="Runden">
+        <button type="button" id="r1Btn">Runde 1</button>
+        <button type="button" id="r2Btn">Runde 2</button>
+        <button type="button" id="koBtn">K.O.-Runde</button>
+      </div>
+    </div>
+    <div class="teams" id="teamsContainer"></div>
+    <div class="controls">
+      <button type="button" class="secondary" id="addTeamBtn">+ Team</button>
+      <button type="button" class="secondary" id="winnerBtn">🏆 Sieger küren</button>
+      <button type="button" class="secondary" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="board" id="board"></div>
+
+    <section class="ko-card" id="koSection" style="display:none;">
+      <div class="meta">🔥 Finale K.O.-Runde · Winner takes all</div>
+      <div class="pot-banner" id="potBanner">Pot: 0 Punkte</div>
+      <div class="question" id="koQuestion"></div>
+
+      <div class="answer" id="koAnswer"></div>
+      <div class="ko-grid" id="koGrid"></div>
+
+      <div class="actions" id="koActions">
+        <button type="button" class="secondary" id="koRevealBtn">✨ Antwort zeigen</button>
+        <button type="button" id="koSplitBtn">🤝 Ausgewählte Teams teilen Pot</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="backdrop" id="clueBackdrop">
+    <div class="modal">
+      <div class="meta" id="clueMeta"></div>
+      <div class="joker-banner" id="jokerBanner">🃏 Joker-Frage! Alle Teams dürfen antworten ✨</div>
+      <div class="question" id="clueQ"></div>
+
+      <div class="clue-img-wrap" id="clueImgWrap">
+        <img id="clueImg" src="" alt="Frage-Bild" />
+        <div class="censor-badge" id="clueCensorBadge">🙈 Zensiert</div>
+      </div>
+
+      <div class="answer" id="clueA"></div>
+
+      <div class="actions" id="clueActions">
+        <button type="button" class="secondary" id="uncensorBtn" style="display:none;">👀 Bild aufdecken</button>
+        <button type="button" class="secondary" id="revealBtn">✨ Antwort zeigen</button>
+        <button type="button" id="activePlusBtn">+ Punkte</button>
+        <button type="button" class="minus" id="activeMinusBtn">− Punkte</button>
+        <button type="button" class="secondary" id="closeClueBtn">Schließen</button>
+      </div>
+      <div class="steal-row" id="stealRow"></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="winnerBackdrop">
+    <div class="modal">
+      <div class="winner-crown" id="winnerCrown">👑</div>
+      <div class="winner-title" id="winnerTitle"></div>
+      <div class="winner-roast" id="winnerRoast"></div>
+      <div class="podium" id="winnerPodium"></div>
+      <div class="actions">
+        <button type="button" class="secondary" id="confettiAgainBtn">✨ Noch mehr Konfetti</button>
+        <button type="button" id="closeWinnerBtn">Zurück zum Board</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MIN_TEAMS = 2;
+    const MAX_TEAMS = 6;
+    const ROUND_COUNT = 2;
+    const MAX_STEALS_PER_ROUND = 1;
+
+    const CENSOR_PRESETS = {
+      1: { px: 5,  scale: 1.02 },
+      2: { px: 9,  scale: 1.04 },
+      3: { px: 13, scale: 1.06 },
+      4: { px: 18, scale: 1.09 },
+      5: { px: 24, scale: 1.13 }
+    };
+
+    const DEFAULT_GAME = {
+      rounds: [
+        [
+          {
+            category: "Guess the Meme",
+            clues: [
+              { value: 100, q: "Welches Meme ist das?", img: "memes/meme1.jpg", censorLevel: 1, a: "Psycho Andreas" },
+              { value: 200, q: "Welches Meme ist das?", img: "memes/meme2.jpg", censorLevel: 2, a: "Side Eyeing Chloe" },
+              { value: 300, q: "Welches Meme ist das?", img: "memes/meme3.jpg", censorLevel: 3, a: "Drake Hotline Bling" },
+              { value: 400, q: "Welches Meme ist das?", img: "memes/meme4.jpg", censorLevel: 4, a: "Kim Kardashian crying" },
+              { value: 500, q: "Welches Meme ist das?", img: "memes/meme5.jpg", censorLevel: 5, a: "The Office Congratulations Meme" }
+            ]
+          },
+          {
+            category: "Pop Culture",
+            clues: [
+              { value: 100, q: "Zwischen welchen TikTok-Dancefluencern gab es zwischen Herbst 2024 bis ca. 2025 heftigen Beef?", a: "Lunatix vs Chiara und Samro (Crewnique)" },
+              { value: 200, q: "Wodurch wurde Kim Kardashian ursprünglich berühmt?", a: "Kim Kardashian hatte 2007 den Durchbruch dank eines geleakten Sex Tapes mit Ray-J." },
+              { value: 300, q: "Welches US-Pop-Paar war von 2010 bis vermeintlich 2018 zusammen, dessen Community dem noch bis heute hinterher trauern?", a: "Justin Bieber und Selena Gomez." },
+              { value: 400, q: "Welche YouTuberin wurde 2024 gecancelt, wessen Vorwürfe nun tatsächlich 2026 widerlegt wurden?", a: "Anni the Duck." },
+              { value: 500, q: "Weswegen wurde James Charles gecancelt?", a: "Sexuelle unangemessene Nachrichten an Minderjährige, ebenso wegen des Dramas mit Tati Westbrook 2019." }
+            ]
+          },
+          {
+            category: "Allgemeinwissen",
+            clues: [
+              { value: 100, q: "Wie heißt unser Bundespräsident?", a: "Frank-Walter-Steinmeier." },
+              { value: 200, q: "Welches Organ ist das größte des menschlichen Körpers?", a: "Die Haut." },
+              { value: 300, q: "In welchem Jahr erfand Albert Einstein das Gravitationsgesetz?", a: "Er hat es nicht erfunden; Isaac Newton formulierte das Gravitationsgesetz." },
+              { value: 400, q: "Wie lang ist ein Marathon?", a: "42,195 Kilometer." },
+              { value: 500, q: "Welches Land hat die meisten Zeitzonen?", a: "Frankreich mit 12 Zeitzonen." }
+            ]
+          },
+          {
+            category: "Serien Junkies",
+            clues: [
+              { value: 100, q: "In welcher Serie wird der fiktive Büroalltag von Dunder Mifflin in Scranton gezeigt?", a: "The Office (US)." },
+              { value: 200, q: "In welcher Serie beginnt ein Chemielehrer mit der Herstellung von Methamphetamin?", a: "Breaking Bad." },
+              { value: 300, q: "Wie heißt die Stadt aus Desperate Housewives?", a: "Fairview." },
+              { value: 400, q: "Welchen Beruf hat Dexter Morgan?", a: "Forensischer Blutspritzanalyst." },
+              { value: 500, q: "Aus welcher Serie stammt der Satz ‚Winter is coming‘?", a: "Game of Thrones." }
+            ]
+          },
+          {
+            category: "Echt oder Fake?",
+            clues: [
+              { value: 100, q: "Echt oder Fake: Oktopusse haben drei Herzen und blaues Blut.", a: "Echt." },
+              { value: 200, q: "Echt oder Fake: In der Schweiz ist es verboten, nur ein einzelnes Meerschweinchen zu halten.", a: "Echt." },
+              { value: 300, q: "Echt oder Fake: IKEA hat 2021 ein Bett verkauft, das bei zu viel TikTok automatisch das Licht dimmt.", a: "Fake." },
+              { value: 400, q: "Echt oder Fake: Honig wird nicht schlecht und war in ägyptischen Gräbern noch essbar.", a: "Echt." },
+              { value: 500, q: "Echt oder Fake: Ein Tag auf der Venus ist länger als ein Jahr auf der Venus.", a: "Echt." }
+            ]
+          }
+        ],
+        [
+          {
+            category: "Welches Logo ist das?",
+            clues: [
+              { value: 200, q: "Welches Logo ist das?", img: "logos/logo1.jpg", censorLevel: 2, a: "BMW" },
+              { value: 400, q: "Welches Logo ist das?", img: "logos/logo2.jpg", censorLevel: 3, a: "Starbucks" },
+              { value: 600, q: "Welches Logo ist das?", img: "logos/logo3.jpg", censorLevel: 4, a: "Coco Chanel" },
+              { value: 800, q: "Welches Logo ist das?", img: "logos/logo4.jpg", censorLevel: 4, a: "Volvic" },
+              { value: 1000, q: "Welches Logo ist das?", img: "logos/logo5.jpg", censorLevel: 5, a: "Wolt" }
+            ]
+          },
+          {
+            category: "Match the Lyrics",
+            clues: [
+              { value: 200, q: "„Baddie, french Nails, sturdy, London“ – welcher Song?", a: "ZAH1DE - Ballert auf Lautlos." },
+              { value: 400, q: "„Baby, gib mir die Chance noch was zu sagen“ – welcher Song?", a: "F-Raz - Es tut mir doch so Leid." },
+              { value: 600, q: "„Can't take back the love that I gave you“ – welcher Song?", a: "Juice WRLD - Lucid Dreams" },
+              { value: 800, q: "„I'm working late, 'cause I'm a singer“ – welcher Song?", a: "Sabrina Carpenter - Espresso" },
+              { value: 1000, q: "„Oh, I love it and I hate it at the same time“ – welcher Song?", a: "David Kushner - Daylight" }
+            ]
+          },
+          {
+            category: "Geografie",
+            clues: [
+              { value: 200, q: "Was ist die Hauptstadt von Luxemburg?", a: "Luxemburg." },
+              { value: 400, q: "Welches Land hat die meisten Einwohner?", a: "Indien." },
+              { value: 600, q: "Welches Land hat die größere Fläche: Kanada oder die USA?", a: "Kanada." },
+              { value: 800, q: "Wie viele Staaten hat die USA?", a: "50." },
+              { value: 1000, q: "Wie heißt der längste Fluss Europas?", a: "Die Wolga." }
+            ]
+          },
+          {
+            category: "Historische Ereignisse",
+            clues: [
+              { value: 200, q: "In welchem Jahr fiel die Berliner Mauer?", a: "1989." },
+              { value: 400, q: "In welchem Jahrzehnt fand die erste Mondlandung (Apollo 11) statt?", a: "In den 1960er-Jahren (1969)." },
+              { value: 600, q: "In welchem Jahr sand die Titanic?", a: "1912." },
+              { value: 800, q: "Wer veröffentlichte 1517 95 Thesen gegen den Ablasshandel? ", a: "Martin Luther." },
+              { value: 1000, q: "Wann wurde der 35. US-Präsident John F. Kennedy erschossen? (Ganzes Datum)", a: "22. November 1963." }
+            ]
+          },
+          {
+            category: "Welcher Deutschrapper sagt das?",
+            clues: [
+              { value: 200, q: "„Chabos wissen, wer der Babo ist“ – welcher Deutschrapper?", a: "Haftbefehl" },
+              { value: 400, q: "„So gut wie wir ausseh'n, ist schon respektlos“ – welcher Deutschrapper?", a: "Shirin David" },
+              { value: 600, q: "„Weil alle meine Fans sind maskuline Jungs, ja, ja“ – welcher Deutschrapper?", a: "SSIO" },
+              { value: 800, q: "„Brrr, Uzi, Schniedelwutzi“ – welcher Deutschrapper?", a: "KC Rebell" },
+              { value: 1000, q: "„ich lasse Nacken knacken, ich gehe nackig kacken“ – welcher Deutschrapper? (auch eines der Features gelten)", a: "D-Bo ft. Eko Fresh und Summer Cem" }
+            ]
+          }
+        ]
+      ],
+      ko: {
+        q: "Schätzfrage: Wie viele Kilometer misst die längste Autobahn Deutschlands (A7, gerundet auf volle 10 km)?",
+        a: "Ca. 960 km (962 km)."
+      }
+    };
+
+    const ROASTS = [
+      "Yapper, Yapper, alles Quatscher.",
+      "Belogen, Betrogen - Zur Diva erzogen.",
+      "Lieben wir."
+    ];
+
+    const KEY = "jeopardy_baddie_pink_v26";
+    let app = loadApp();
+    let current = null;
+    let koSelectedWinners = new Set();
+
+    function makeTeam(idx, name) {
+      return {
+        name: name || `Team ${idx + 1}`,
+        score: 0,
+        bet: 0,
+        roundSteals: Array(ROUND_COUNT).fill(MAX_STEALS_PER_ROUND)
+      };
+    }
+
+    function normalizeRoundSteals(raw) {
+      return Array.from({ length: ROUND_COUNT }, (_, r) =>
+        Math.max(0, Math.min(MAX_STEALS_PER_ROUND, Number(raw?.[r]) ?? MAX_STEALS_PER_ROUND))
+      );
+    }
+
+    function getCensorLevelForClue(roundIdx, clue) {
+      const explicit = Number(clue?.censorLevel) || 0;
+      const base = explicit > 0 ? explicit : (clue?.img ? 2 : 0);
+      if (base <= 0) return 0;
+      const tier = roundIdx === 0
+        ? Math.max(1, Math.min(5, Math.ceil((Number(clue.value) || 100) / 100)))
+        : Math.max(1, Math.min(5, Math.ceil((Number(clue.value) || 200) / 200)));
+      return Math.min(5, Math.max(base, tier));
+    }
+
+    function applyCensorLevel(wrap, badgeEl, level) {
+      const clamped = Math.max(1, Math.min(5, Number(level) || 3));
+      const preset = CENSOR_PRESETS[clamped];
+      wrap.style.setProperty("--censor-px", `${preset.px}px`);
+      wrap.style.setProperty("--censor-scale", `${preset.scale}`);
+      wrap.dataset.censorLevel = String(clamped);
+      if (badgeEl) badgeEl.textContent = `🙈 Stufe ${clamped}/5`;
+    }
+
+    function pickRandomJokers(game) {
+      return game.rounds.map(round => {
+        const c = Math.floor(Math.random() * round.length);
+        const r = Math.floor(Math.random() * round[c].clues.length);
+        return { c, r };
+      });
+    }
+
+    function freshState(game) {
+      return {
+        game,
+        roundIndex: 0,
+        teams: [makeTeam(0, "Team 1"), makeTeam(1, "Team 2"), makeTeam(2, "Team 3")],
+        koSettled: false,
+        turn: 0,
+        jokers: pickRandomJokers(game),
+        used: game.rounds.map(r => r.map(cat => cat.clues.map(() => false)))
+      };
+    }
+
+    function loadApp() {
+      const base = freshState(DEFAULT_GAME);
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+
+        if (Array.isArray(parsed.teams) && parsed.teams.length >= MIN_TEAMS) {
+          base.teams = parsed.teams.slice(0, MAX_TEAMS).map((t, i) => ({
+            name: String(t?.name || `Team ${i + 1}`),
+            score: Number(t?.score) || 0,
+            bet: Math.max(0, Number(t?.bet) || 0),
+            roundSteals: normalizeRoundSteals(t?.roundSteals)
+          }));
+        }
+        if (Number.isInteger(parsed.turn)) {
+          base.turn = ((parsed.turn % base.teams.length) + base.teams.length) % base.teams.length;
+        }
+        if (typeof parsed.koSettled === "boolean") {
+          base.koSettled = parsed.koSettled;
+        }
+        if (Number.isInteger(parsed.roundIndex)) {
+          base.roundIndex = Math.max(0, Math.min(2, parsed.roundIndex));
+        }
+        if (Array.isArray(parsed.jokers) && parsed.jokers.length === DEFAULT_GAME.rounds.length) {
+          base.jokers = parsed.jokers;
+        }
+        if (Array.isArray(parsed.used)) {
+          base.used = DEFAULT_GAME.rounds.map((round, rIdx) =>
+            round.map((cat, cIdx) =>
+              cat.clues.map((_, qIdx) => Boolean(parsed.used?.[rIdx]?.[cIdx]?.[qIdx]))
+            )
+          );
+        }
+        return base;
+      } catch {
+        return base;
+      }
+    }
+
+    function saveApp() { localStorage.setItem(KEY, JSON.stringify(app)); }
+    function getTeamName(i) { return app.teams[i]?.name.trim() || `Team ${i + 1}`; }
+
+    function isJokerClue(roundIdx, c, r) {
+      const j = app.jokers?.[roundIdx];
+      return Boolean(j && j.c === c && j.r === r);
+    }
+
+    function getTeamRoundSteal(team, roundIdx) {
+      if (roundIdx >= ROUND_COUNT) return 0;
+      return team.roundSteals?.[roundIdx] ?? 0;
+    }
+
+    function addTeam() {
+      if (app.teams.length >= MAX_TEAMS) return;
+      app.teams.push(makeTeam(app.teams.length, `Team ${app.teams.length + 1}`));
+      saveApp();
+      render();
+    }
+
+    function removeTeam(index) {
+      if (app.teams.length <= MIN_TEAMS) return;
+      app.teams.splice(index, 1);
+      koSelectedWinners.clear();
+      if (app.turn >= app.teams.length) app.turn = 0;
+      saveApp();
+      render();
+    }
+
+    function renderTeamsHeader() {
+      const container = document.getElementById("teamsContainer");
+      container.innerHTML = "";
+      const rIdx = app.roundIndex;
+
+      app.teams.forEach((team, i) => {
+        const card = document.createElement("div");
+        card.className = `team ${i === app.turn ? "active" : ""}`;
+
+        const input = document.createElement("input");
+        input.value = team.name;
+        input.setAttribute("aria-label", `Team ${i + 1} Name`);
+        input.addEventListener("input", () => {
+          app.teams[i].name = input.value;
+          saveApp();
+          syncHeader();
+        });
+
+        const pips = document.createElement("span");
+        pips.className = "steal-pips";
+        const left = getTeamRoundSteal(team, rIdx);
+        const pip = document.createElement("button");
+        pip.type = "button";
+        pip.className = `pip ${left > 0 ? "" : "spent"}`;
+        pip.textContent = "⚡";
+        pip.disabled = rIdx >= ROUND_COUNT;
+        pip.title = rIdx >= ROUND_COUNT
+          ? "Kein Steal in der K.O.-Runde"
+          : `${getTeamName(i)}: ${left}/${MAX_STEALS_PER_ROUND} Steal in Runde ${rIdx + 1}`;
+        pip.addEventListener("click", () => {
+          if (rIdx >= ROUND_COUNT) return;
+          team.roundSteals[rIdx] = left > 0 ? 0 : MAX_STEALS_PER_ROUND;
+          saveApp();
+          render();
+        });
+        pips.appendChild(pip);
+
+        const score = document.createElement("span");
+        score.className = "score";
+        score.textContent = team.score;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "remove-team-btn";
+        removeBtn.textContent = "×";
+        removeBtn.title = `${getTeamName(i)} entfernen`;
+        removeBtn.disabled = app.teams.length <= MIN_TEAMS;
+        removeBtn.addEventListener("click", () => removeTeam(i));
+
+        card.append(input, pips, score, removeBtn);
+        container.appendChild(card);
+      });
+    }
+
+    function syncHeader() {
+      const active = app.turn % app.teams.length;
+      app.turn = active;
+      document.getElementById("turnPill").textContent = `Dran: ${getTeamName(active)}`;
+      document.getElementById("addTeamBtn").disabled = app.teams.length >= MAX_TEAMS;
+      document.getElementById("r1Btn").classList.toggle("active-round", app.roundIndex === 0);
+      document.getElementById("r2Btn").classList.toggle("active-round", app.roundIndex === 1);
+      document.getElementById("koBtn").classList.toggle("active-round", app.roundIndex === 2);
+
+      if (current) {
+        if (current.isJoker) {
+          document.getElementById("activePlusBtn").style.display = "none";
+          document.getElementById("activeMinusBtn").style.display = "none";
+          renderJokerButtons();
+        } else {
+          document.getElementById("activePlusBtn").style.display = "inline-block";
+          document.getElementById("activeMinusBtn").style.display = "inline-block";
+          document.getElementById("activePlusBtn").textContent = `+ ${current.value} (${getTeamName(active)})`;
+          document.getElementById("activeMinusBtn").textContent = `− ${current.value} (${getTeamName(active)})`;
+          renderStealButtons();
+        }
+      }
+    }
+
+    function renderJokerButtons() {
+      const row = document.getElementById("stealRow");
+      row.innerHTML = `<span style="font-size:0.85rem;font-weight:800;color:var(--pink-deep);">🃏 Joker-Punkte an:</span>`;
+      app.teams.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `+ ${current.value} ${getTeamName(i)}`;
+        btn.addEventListener("click", () => award(i, current.value, true));
+        row.appendChild(btn);
+      });
+
+      const nobodyBtn = document.createElement("button");
+      nobodyBtn.type = "button";
+      nobodyBtn.className = "secondary";
+      nobodyBtn.textContent = "❌ Niemand (0 Punkte)";
+      nobodyBtn.addEventListener("click", () => award(0, 0, true));
+      row.appendChild(nobodyBtn);
+    }
+
+    function renderStealButtons() {
+      const row = document.getElementById("stealRow");
+      row.innerHTML = `<span style="font-size:0.85rem;font-weight:800;color:var(--pink-deep);">Geklaut:</span>`;
+
+      if (app.roundIndex >= ROUND_COUNT) {
+        row.innerHTML += `<span style="font-size:0.82rem;opacity:0.75;">In der K.O.-Runde deaktiviert</span>`;
+        return;
+      }
+
+      let anyAvailable = false;
+      app.teams.forEach((team, i) => {
+        if (i === app.turn) return;
+        const left = getTeamRoundSteal(team, app.roundIndex);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "steal";
+        btn.textContent = `⚡ ${getTeamName(i)} (${left}/${MAX_STEALS_PER_ROUND})`;
+        btn.disabled = left <= 0;
+        if (left > 0) anyAvailable = true;
+        btn.addEventListener("click", () => {
+          if (getTeamRoundSteal(team, app.roundIndex) <= 0) return;
+          team.roundSteals[app.roundIndex] -= 1;
+          award(i, current.value, true);
+        });
+        row.appendChild(btn);
+      });
+
+      if (!anyAvailable) {
+        const note = document.createElement("span");
+        note.style.fontSize = "0.82rem";
+        note.style.opacity = "0.75";
+        note.textContent = "Keine Steals mehr übrig";
+        row.appendChild(note);
+      }
+    }
+
+    function render() {
+      renderTeamsHeader();
+      const isKO = app.roundIndex === 2;
+      document.getElementById("board").style.display = isKO ? "none" : "grid";
+      document.getElementById("koSection").style.display = isKO ? "block" : "none";
+
+      if (!isKO) {
+        const roundData = app.game.rounds[app.roundIndex];
+        const board = document.getElementById("board");
+        board.style.gridTemplateColumns = `repeat(${roundData.length}, minmax(140px, 1fr))`;
+        board.innerHTML = "";
+
+        roundData.forEach(cat => {
+          const el = document.createElement("div");
+          el.className = "cell category";
+          el.textContent = cat.category;
+          board.appendChild(el);
+        });
+
+        const rowCount = roundData[0].clues.length;
+        for (let r = 0; r < rowCount; r++) {
+          roundData.forEach((cat, c) => {
+            const clue = cat.clues[r];
+            const isUsed = app.used[app.roundIndex]?.[c]?.[r];
+            const btn = document.createElement("button");
+            btn.className = `cell tile ${isUsed ? "used" : ""}`;
+            btn.textContent = isUsed ? (isJokerClue(app.roundIndex, c, r) ? "🃏" : "♡") : clue.value;
+            btn.disabled = Boolean(isUsed);
+            btn.addEventListener("click", () => openClue(c, r));
+            board.appendChild(btn);
+          });
+        }
+      } else {
+        renderKO();
+      }
+      syncHeader();
+    }
+
+    function settleKO(winnerIndices) {
+      if (app.koSettled || !winnerIndices.length) return;
+      const pot = app.teams.reduce((sum, t) => sum + (Number(t.bet) || 0), 0);
+      const share = Math.floor(pot / winnerIndices.length);
+      const remainder = pot - share * winnerIndices.length;
+
+      app.teams.forEach((t, idx) => {
+        const bet = Number(t.bet) || 0;
+        const pos = winnerIndices.indexOf(idx);
+        const payout = pos >= 0 ? share + (pos === 0 ? remainder : 0) : 0;
+        t.score += payout - bet;
+      });
+      app.koSettled = true;
+      saveApp();
+      render();
+      openWinnerModal();
+    }
+
+    function renderKO() {
+      const ko = app.game.ko;
+      document.getElementById("koQuestion").textContent = ko.q;
+      document.getElementById("koAnswer").textContent = `Antwort: ${ko.a}`;
+
+      const grid = document.getElementById("koGrid");
+      const actions = document.getElementById("koActions");
+      grid.innerHTML = "";
+      actions.querySelectorAll(".ko-win-btn").forEach(el => el.remove());
+
+      app.teams.forEach((team, i) => {
+        const card = document.createElement("div");
+        const isChecked = koSelectedWinners.has(i);
+        card.className = `ko-team ${isChecked ? "ko-winner-pick" : ""}`;
+        const maxBet = Math.max(0, team.score);
+        const val = Math.min(maxBet, Math.max(0, Number(team.bet) || 0));
+        team.bet = val;
+
+        card.innerHTML = `
+          <div style="font-weight:900;color:var(--pink-deep);">${getTeamName(i)} (Stand: ${team.score})</div>
+          <input type="number" min="0" max="${maxBet}" value="${val}" aria-label="Einsatz ${getTeamName(i)}" />
+        `;
+        const input = card.querySelector("input");
+        input.addEventListener("input", () => {
+          const next = Math.max(0, Math.min(maxBet, Number(input.value) || 0));
+          team.bet = next;
+          saveApp();
+          updatePotBanner();
+        });
+
+        const allIn = document.createElement("button");
+        allIn.type = "button";
+        allIn.className = "secondary";
+        allIn.textContent = `All-In (${maxBet})`;
+        allIn.disabled = app.koSettled || maxBet === 0;
+        allIn.addEventListener("click", () => {
+          team.bet = maxBet;
+          input.value = maxBet;
+          saveApp();
+          updatePotBanner();
+        });
+
+        const checkLabel = document.createElement("label");
+        checkLabel.className = "ko-check";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isChecked;
+        checkbox.disabled = app.koSettled;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) koSelectedWinners.add(i);
+          else koSelectedWinners.delete(i);
+          renderKO();
+        });
+        checkLabel.append(checkbox, document.createTextNode("Richtig"));
+
+        card.append(allIn, checkLabel);
+        grid.appendChild(card);
+
+        const winBtn = document.createElement("button");
+        winBtn.type = "button";
+        winBtn.className = "ko-win-btn";
+        winBtn.textContent = `🏆 Pot an ${getTeamName(i)}`;
+        winBtn.disabled = app.koSettled;
+        winBtn.addEventListener("click", () => settleKO([i]));
+        actions.appendChild(winBtn);
+      });
+
+      const splitBtn = document.getElementById("koSplitBtn");
+      splitBtn.disabled = app.koSettled || koSelectedWinners.size < 2;
+      splitBtn.textContent = koSelectedWinners.size >= 2
+        ? `🤝 Pot teilen (${koSelectedWinners.size} Teams)`
+        : "🤝 Ausgewählte Teams teilen Pot";
+
+      updatePotBanner();
+    }
+
+    function updatePotBanner() {
+      const pot = app.teams.reduce((sum, t) => sum + (Number(t.bet) || 0), 0);
+      document.getElementById("potBanner").textContent = app.koSettled
+        ? `K.O. beendet · Ausgezahlt: ${pot} Punkte`
+        : `Pot: ${pot} Punkte`;
+    }
+
+    function openClue(c, r) {
+      const roundIdx = app.roundIndex;
+      const cat = app.game.rounds[roundIdx][c];
+      const clue = cat.clues[r];
+      const isJoker = isJokerClue(roundIdx, c, r);
+      const hasImg = Boolean(clue.img);
+      const censorLevel = hasImg ? getCensorLevelForClue(roundIdx, clue) : 0;
+
+      current = { roundIdx, c, r, value: clue.value, isJoker };
+      document.getElementById("clueMeta").textContent = `Runde ${roundIdx + 1} · ${cat.category} · ${clue.value} Punkte`;
+      document.getElementById("jokerBanner").classList.toggle("show", isJoker);
+      document.getElementById("clueQ").textContent = clue.q;
+
+      const wrap = document.getElementById("clueImgWrap");
+      const img = document.getElementById("clueImg");
+      const badge = document.getElementById("clueCensorBadge");
+      const uncensorBtn = document.getElementById("uncensorBtn");
+
+      if (hasImg) {
+        img.src = clue.img;
+        wrap.classList.add("has-img");
+        if (censorLevel > 0) {
+          applyCensorLevel(wrap, badge, censorLevel);
+          wrap.classList.add("censored");
+          uncensorBtn.style.display = "inline-block";
+          uncensorBtn.textContent = "👀 Bild aufdecken";
+        } else {
+          wrap.classList.remove("censored");
+          uncensorBtn.style.display = "none";
+        }
+      } else {
+        img.src = "";
+        wrap.classList.remove("has-img", "censored");
+        uncensorBtn.style.display = "none";
+      }
+
+      const ansEl = document.getElementById("clueA");
+      ansEl.textContent = `Antwort: ${clue.a}`;
+      ansEl.classList.remove("show");
+      document.getElementById("clueBackdrop").classList.add("open");
+      syncHeader();
+    }
+
+    function award(teamIndex, delta, isSteal = false) {
+      if (!current) return;
+      app.teams[teamIndex].score += delta;
+      app.used[current.roundIdx][current.c][current.r] = true;
+      if (isSteal || current.isJoker) {
+        app.turn = teamIndex;
+      } else {
+        app.turn = (app.turn + 1) % app.teams.length;
+      }
+      saveApp();
+      closeClue();
+      render();
+    }
+
+    function closeClue() {
+      current = null;
+      document.getElementById("clueBackdrop").classList.remove("open");
+    }
+
+    function launchConfetti(count = 75) {
+      const colors = ["#ff4fa3", "#ff99cc", "#ffd166", "#fff", "#b81d69"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = `${2.2 + Math.random() * 2.2}s`;
+        el.style.animationDelay = `${Math.random() * 0.45}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4800);
+      }
+    }
+
+    function openWinnerModal() {
+      const entries = app.teams.map((t, i) => ({
+        index: i,
+        name: getTeamName(i),
+        score: t.score
+      })).sort((a, b) => b.score - a.score);
+
+      const topScore = entries[0].score;
+      const winners = entries.filter(e => e.score === topScore);
+      const isTie = winners.length > 1;
+
+      document.getElementById("winnerCrown").textContent = isTie ? "👑👑" : "👑";
+      document.getElementById("winnerTitle").textContent = isTie
+        ? `Unentschieden: ${winners.map(w => w.name).join(" & ")}!`
+        : `${winners[0].name} gewinnt!`;
+      document.getElementById("winnerRoast").textContent =
+        ROASTS[Math.floor(Math.random() * ROASTS.length)];
+
+      const podium = document.getElementById("winnerPodium");
+      podium.innerHTML = "";
+      entries.forEach((e, idx) => {
+        const slot = document.createElement("div");
+        slot.className = `podium-slot ${idx === 0 ? "first" : ""}`;
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "✨";
+        slot.innerHTML = `<div style="font-size:1.25rem;">${medal} ${e.name}</div><div>${e.score} Punkte</div>`;
+        podium.appendChild(slot);
+      });
+
+      document.getElementById("winnerBackdrop").classList.add("open");
+      launchConfetti(90);
+    }
+
+    document.getElementById("addTeamBtn").addEventListener("click", addTeam);
+    document.getElementById("r1Btn").addEventListener("click", () => { app.roundIndex = 0; saveApp(); render(); });
+    document.getElementById("r2Btn").addEventListener("click", () => { app.roundIndex = 1; saveApp(); render(); });
+    document.getElementById("koBtn").addEventListener("click", () => { app.roundIndex = 2; saveApp(); render(); });
+
+    document.getElementById("uncensorBtn").addEventListener("click", () => {
+      const wrap = document.getElementById("clueImgWrap");
+      const btn = document.getElementById("uncensorBtn");
+      const nowCensored = wrap.classList.toggle("censored");
+      btn.textContent = nowCensored ? "👀 Bild aufdecken" : "🙈 Wieder zensieren";
+    });
+
+    document.getElementById("revealBtn").addEventListener("click", () => {
+      document.getElementById("clueA").classList.add("show");
+      const wrap = document.getElementById("clueImgWrap");
+      if (wrap.classList.contains("censored")) {
+        wrap.classList.remove("censored");
+        document.getElementById("uncensorBtn").textContent = "🙈 Wieder zensieren";
+      }
+    });
+
+    document.getElementById("activePlusBtn").addEventListener("click", () => {
+      if (!current) return;
+      award(app.turn, current.value, false);
+    });
+    document.getElementById("activeMinusBtn").addEventListener("click", () => {
+      if (!current) return;
+      award(app.turn, -current.value, false);
+    });
+    document.getElementById("closeClueBtn").addEventListener("click", closeClue);
+
+    document.getElementById("koRevealBtn").addEventListener("click", () => {
+      document.getElementById("koAnswer").classList.add("show");
+    });
+    document.getElementById("koSplitBtn").addEventListener("click", () => {
+      if (koSelectedWinners.size < 2) return;
+      settleKO(Array.from(koSelectedWinners));
+    });
+
+    document.getElementById("winnerBtn").addEventListener("click", openWinnerModal);
+    document.getElementById("confettiAgainBtn").addEventListener("click", () => launchConfetti(70));
+    document.getElementById("closeWinnerBtn").addEventListener("click", () => {
+      document.getElementById("winnerBackdrop").classList.remove("open");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      app = freshState(DEFAULT_GAME);
+      koSelectedWinners.clear();
+      saveApp();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
